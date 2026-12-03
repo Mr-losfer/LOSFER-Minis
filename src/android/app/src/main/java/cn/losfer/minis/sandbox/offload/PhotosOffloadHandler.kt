@@ -542,7 +542,10 @@ class PhotosOffloadHandler(private val context: Context) : NativeOffloadHandler 
         } else {
             File(context.filesDir, "photos-export").also { it.mkdirs() }
         }
-        val safeName = displayName.replace(Regex("[^A-Za-z0-9._-]"), "_").take(64)
+        // [UPSTREAM 0-beta-build48] Keep CJK / Uyghur / Arabic letters, spaces
+        // and emoji in the exported file name; only path separators and control
+        // characters are replaced. See DisplayFileName.kt.
+        val safeName = sanitizeDisplayFileName(displayName)
         val ext = displayName.substringAfterLast('.', "")
             .ifEmpty { if (mediaType == "video") "mp4" else "jpg" }
         val sizeSuffix = if (size == "original") "" else "_$size"
