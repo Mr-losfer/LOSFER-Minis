@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-03T22:16:07+00:00",
+  "checked_at": "2026-12-04T02:39:22+00:00",
   "upstream_repo": "OpenMinis/OpenMinis",
   "own_repo": "Mr-losfer/LOSFER-Minis",
   "own_version": "1.28",
@@ -123,5 +123,5 @@
     "0-beta-build44: [كۆرۈنۈش] The \"Recent\" header on the home list now carries a clock icon.",
     "0-beta-build44: [كۆرۈنۈش] Refined the composer's edge, the voice input halo and the read-aloud button in the light theme."
   ],
-  "update_found": true
+  "update_found": false
 }
