@@ -1,22 +1,23 @@
 {
-  "checked_at": "2026-12-11T17:19:06+00:00",
+  "checked_at": "2026-12-12T16:12:57+00:00",
   "upstream_repo": "OpenMinis/OpenMinis",
   "own_repo": "Mr-losfer/LOSFER-Minis",
-  "own_version": "1.28",
-  "own_version_code": 50,
-  "upstream_pushed_at": "2026-12-03T09:09:53Z",
+  "own_version": "1.29",
+  "own_version_code": 51,
+  "upstream_pushed_at": "2026-12-12T15:41:06Z",
   "upstream_default_branch": "main",
-  "latest_release_tag": "0-beta-build48",
-  "latest_release_name": "Android 1.16-beta.10 (build 48)",
-  "latest_release_published_at": "2026-12-03T09:09:54Z",
-  "latest_release_prerelease": true,
-  "latest_release_url": "https://github.com/OpenMinis/OpenMinis/releases/tag/0-beta-build48",
-  "latest_stable_tag": "",
-  "latest_commit_sha": "1a71df0f381cefde80bf912b723de6f9831bc177",
-  "latest_commit_date": "2026-10-26T11:16:16Z",
-  "latest_commit_message": "Merge pull request #495 from OpenMinis/android-1.15-tailscale-fix",
+  "latest_release_tag": "1.16",
+  "latest_release_name": "Android 1.16",
+  "latest_release_published_at": "2026-12-12T15:41:07Z",
+  "latest_release_prerelease": false,
+  "latest_release_url": "https://github.com/OpenMinis/OpenMinis/releases/tag/1.16",
+  "latest_stable_tag": "1.16",
+  "latest_commit_sha": "91901db77349579890c2449d607a19e93caf5274",
+  "latest_commit_date": "2026-12-12T15:18:57Z",
+  "latest_commit_message": "Merge pull request #657 from OpenMinis/v1.16",
   "tags": [
     "issue426-test",
+    "1.16",
     "1.15",
     "1.14",
     "1.13",
@@ -24,8 +25,7 @@
     "0.22-preview",
     "0.20-preview",
     "0.19-preview",
-    "0.18-preview",
-    "0.17-preview"
+    "0.18-preview"
   ],
   "upstream_features": [
     "0-beta-build48: [يېڭى ئىقتىدار] Added Schedule to a chat's long-press menu on the home list: pick one of the four modes to open a new scheduled task for that chat.",
@@ -123,5 +123,5 @@
     "0-beta-build44: [كۆرۈنۈش] The \"Recent\" header on the home list now carries a clock icon.",
     "0-beta-build44: [كۆرۈنۈش] Refined the composer's edge, the voice input halo and the read-aloud button in the light theme."
   ],
-  "update_found": false
+  "update_found": true
 }
