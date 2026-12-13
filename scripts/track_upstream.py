@@ -109,7 +109,11 @@ def collect() -> dict:
     stable = [r for r in releases if isinstance(r, dict) and not r.get("prerelease") and not r.get("draft")]
 
     feature_lines: list[str] = []
-    for r in (beta[:5] if isinstance(releases, list) else []):
+    # Upstream 1.16 shipped its source and release notes as a *stable*
+    # release. Tracking only prereleases would record zero items for it, so
+    # read the newest five releases of either kind. The stable notes list
+    # every beta feature plus the final fixes, which is exactly what we need.
+    for r in (releases[:5] if isinstance(releases, list) else []):
         for line in _features(r.get("body") or ""):
             feature_lines.append(f"{r.get('tag_name', '?')}: {line}")
 

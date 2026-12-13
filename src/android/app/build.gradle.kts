@@ -36,8 +36,8 @@ android {
         applicationId = "cn.losfer.minis"
         minSdk = 26
         targetSdk = 35
-        versionCode = 51
-        versionName = "1.29"
+        versionCode = 52
+        versionName = "1.30"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

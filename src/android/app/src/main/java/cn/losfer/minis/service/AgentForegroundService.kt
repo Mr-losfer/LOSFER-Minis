@@ -19,6 +19,7 @@ import cn.losfer.minis.MinisApp
 import cn.losfer.minis.agent.SoulMetadata
 import cn.losfer.minis.agent.SoulStore
 import cn.losfer.minis.R
+import cn.losfer.minis.power.WakeLockHoldPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -204,6 +205,17 @@ class AgentForegroundService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
 
     /**
+     * [LOSFER-build48-wakelock] Last meaningful progress signal, in
+     * `SystemClock.elapsedRealtime()` units. A state change from the tracker
+     * (new tool, new reply chunk, session added/removed) counts as progress;
+     * notification repaints and UI ticks deliberately do not. The wake lock
+     * is renewed on each signal and the platform releases it automatically
+     * 45 minutes after the last one, so a stuck chat cannot keep the CPU
+     * awake all night.
+     */
+    private var lastWakeLockProgressMs: Long = 0L
+
+    /**
      * T-bg-overlay phase 2: floating tool-status overlay manager + its
      * collector scope. The overlay is *aspirational* — visible only when:
      *   1. User toggled `backgroundOverlayEnabled` ON, AND
@@ -221,6 +233,11 @@ class AgentForegroundService : Service() {
     // [T-android-live-update-chip] See ensureChipTicker().
     private var chipTickerJob: Job? = null
     private var lingerJob: Job? = null
+
+    // [LOSFER-1.16-wakelock] Periodic 30 s cap check. Unlike the chip ticker
+    // this runs even with no notification chip, so an idle chat cannot hold
+    // the CPU awake for the full 45-minute working window.
+    private var wakeLockTickerJob: Job? = null
 
     // [T-android-overlay-completion-pending] X9: linger a completed-state
     // capsule after the busy edge, but ONLY when the turn ended while the
@@ -254,7 +271,9 @@ class AgentForegroundService : Service() {
         }
         createNotificationChannel()
         startTimeMs = SystemClock.elapsedRealtime()
+        lastWakeLockProgressMs = startTimeMs
         acquireWakeLock()
+        ensureWakeLockTicker()
         startOverlayObserver()
         startAskingObserver()
         Log.d(TAG, "Service created")
@@ -481,6 +500,8 @@ class AgentForegroundService : Service() {
 
     override fun onDestroy() {
         isAlive = false
+        wakeLockTickerJob?.cancel()
+        wakeLockTickerJob = null
         releaseWakeLock()
         try {
             overlayController?.hide()
@@ -516,6 +537,10 @@ class AgentForegroundService : Service() {
                 .distinctUntilChanged()
                 .drop(1)
                 .collect {
+                    // A question starting or ending is real progress: keep the
+                    // CPU awake while the user is being asked, but never past
+                    // the 45-minute idle cap.
+                    noteWakeLockProgress()
                     refreshOngoingNotification()
                     ensureChipTicker()
                 }
@@ -600,7 +625,12 @@ class AgentForegroundService : Service() {
                     isThinking = values[16] as Boolean,
                     scheduledWait = values[17] as cn.losfer.minis.scheduled.ScheduledWait?,
                 )
-            }.distinctUntilChanged().collect { state -> applyOverlayState(state) }
+            }.distinctUntilChanged().collect { state ->
+                // Only tracker state changes renew the lock. A ticking
+                // notification would make a stalled chat look alive forever.
+                noteWakeLockProgress()
+                applyOverlayState(state)
+            }
         }
     }
 
@@ -1103,14 +1133,88 @@ class AgentForegroundService : Service() {
                 "minis:inference",
             ).apply {
                 setReferenceCounted(false)
-                // No timeout — release happens deterministically in onDestroy
-                // when SessionActivityTracker reports zero active sessions.
-                acquire()
+                // [LOSFER-1.16-wakelock] Hard platform backstop: even if
+                // every observer dies with the process, the platform drops
+                // this after four hours. The 45-min/2-min idle windows are
+                // enforced by wakeLockTickerJob below.
+                acquire(WakeLockHoldPolicy.HARD_TIMEOUT_MS)
             }
-            Log.d(TAG, "WakeLock acquired (PARTIAL_WAKE_LOCK)")
+            lastWakeLockProgressMs = SystemClock.elapsedRealtime()
+            Log.d(TAG, "WakeLock acquired (PARTIAL_WAKE_LOCK, hard ${WakeLockHoldPolicy.HARD_TIMEOUT_MS}ms)")
         } catch (e: Exception) {
             Log.w(TAG, "WakeLock acquire failed: ${e.message}")
         }
+    }
+
+    /**
+     * [LOSFER-build48-wakelock] Renew the bounded wake lock on real progress.
+     * If the platform already auto-released it after an idle period, acquire
+     * it again — but only while there is actual work (or a scheduled wait),
+     * never for mere presence in a chat.
+     */
+    private fun noteWakeLockProgress() {
+        if (!isAlive) return
+        val now = SystemClock.elapsedRealtime()
+        lastWakeLockProgressMs = now
+        val held = wakeLock
+        if (held == null) {
+            val hasWork = WakeLockHoldPolicy.shouldHold(
+                SessionActivityTracker.activeSessions.value.isNotEmpty(),
+                SessionActivityTracker.scheduledSessions.value.isNotEmpty(),
+            )
+            if (hasWork) acquireWakeLock()
+        } else {
+            try {
+                // Re-acquiring a non-reference-counted lock restarts its
+                // hard-timeout deadline.
+                held.acquire(WakeLockHoldPolicy.HARD_TIMEOUT_MS)
+            } catch (e: Exception) {
+                Log.w(TAG, "WakeLock renew failed: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * [LOSFER-1.16-wakelock] Upstream's 1.16 stable release tightened the
+     * cap: while work is in flight the lock may idle 45 minutes, but when
+     * nothing is running (a chat left open, a scheduled wait, a completion
+     * capsule) only two minutes. Check every 30 s — short enough that the
+     * 2-minute grace is not overshot by minutes, cheap enough to ignore.
+     */
+    private fun ensureWakeLockTicker() {
+        wakeLockTickerJob?.cancel()
+        wakeLockTickerJob = overlayScope.launch {
+            while (isAlive) {
+                kotlinx.coroutines.delay(WakeLockHoldPolicy.TICK_MS)
+                if (!isAlive) break
+                checkWakeLockCap()
+            }
+        }
+    }
+
+    private fun checkWakeLockCap() {
+        val held = wakeLock ?: return
+        val now = SystemClock.elapsedRealtime()
+        val working = WakeLockHoldPolicy.shouldHold(
+            SessionActivityTracker.activeSessions.value.isNotEmpty(),
+            SessionActivityTracker.scheduledSessions.value.isNotEmpty(),
+        )
+        if (!WakeLockHoldPolicy.isStalled(now, lastWakeLockProgressMs, working)) return
+        if (!held.isHeld) return // already dropped; nothing to do until real progress
+        try {
+            held.release()
+        } catch (e: Exception) {
+            Log.w(TAG, "WakeLock cap release failed: ${e.message}")
+        }
+        // Keep the field pointing at the same lock object: noteWakeLockProgress()
+        // re-acquires it on the next real progress signal. Setting it to null
+        // here would also work, but keeping it avoids racing a simultaneous
+        // progress callback into acquireWakeLock().
+        Log.d(
+            TAG,
+            "[WakeLockCap] ${if (working) "no progress for 45 min" else "nothing running for 2 min"} " +
+                "- wake lock released, service kept",
+        )
     }
 
     private fun releaseWakeLock() {

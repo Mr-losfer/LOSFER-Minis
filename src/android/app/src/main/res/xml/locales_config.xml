@@ -82,4 +82,10 @@
          and implemented here in res/values-vi. Latin script, LTR; strings
          without a Vietnamese translation fall back to the English base. -->
     <locale android:name="vi"/>
+    <!-- Arabic (ar). Added upstream in the stable 1.16 release. Arabic text
+         runs right-to-left inside its own paragraph, but this fork keeps
+         the app-wide layout left-to-right as upstream does; only Uyghur
+         mirrors the whole interface (LOSFER Minis change). Untranslated
+         strings fall back to English. -->
+    <locale android:name="ar"/>
 </locale-config>

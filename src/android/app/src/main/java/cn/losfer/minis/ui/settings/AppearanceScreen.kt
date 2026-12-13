@@ -183,6 +183,11 @@ val languageOptions = listOf(
     // leads the list instead of sitting at the bottom. Arabic-script, RTL.
     LanguageOption("ug", "\uD83C\uDF10", "\u0626\u06C7\u064A\u063A\u06C7\u0631\u0686\u06D5"),
     LanguageOption("", "\uD83C\uDF10", ""),
+    // [LOSFER-1.16] Arabic, added in upstream's stable 1.16 release. The
+    // resources are the upstream values-ar set filtered to the string names
+    // this fork defines; the app_name override keeps our branding. Selecting
+    // it mirrors the whole UI through RTL, exactly like Uyghur.
+    LanguageOption("ar", "\uD83C\uDDF8\uD83C\uDDE6", "\u0627\u0644\u0639\u0631\u0628\u064A\u0629"),
     LanguageOption("en", "\uD83C\uDDFA\uD83C\uDDF8", "English"),
     LanguageOption("zh", "\uD83C\uDDE8\uD83C\uDDF3", "简体中文"),
     // zh-Hant: values-zh-rTW has carried a Traditional Chinese translation

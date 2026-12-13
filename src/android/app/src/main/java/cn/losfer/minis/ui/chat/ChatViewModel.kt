@@ -16387,6 +16387,7 @@ Shared directory /var/minis/ (bidirectional read/write between shell and app):
   /var/minis/memory/GLOBAL.md    — Persistent global memory (writable: the user edits it in Settings, and you may update it when the user asks).
   /var/minis/memory/YYYY-MM-DD.md — Daily memory log.
   /var/minis/mounts/<name>/      — User-mounted external folders from Settings → Mount External Folders. Presence and names vary per user; check this directory first when the task references external/user files. Some mounts may be read-only — file_write / file_edit will reject writes with a clear error message.
+${cn.losfer.minis.sandbox.MinisManual.PROMPT_LINE}
 
 The minis:// URL scheme:
   minis://attachments/file.png  →  /var/minis/attachments/file.png

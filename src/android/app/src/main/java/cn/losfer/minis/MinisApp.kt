@@ -706,10 +706,17 @@ class MinisApp : Application(), ImageLoaderFactory {
             }
         )
 
-        // Register global /var/minis/{memory,skills,shared} bind mounts up-front
-        // so direct file I/O tools (file_read) resolve these paths even before
-        // PRoot has booted or any shell has started.
+        // Register global /var/minis/{memory,skills,shared,docs} bind mounts
+        // up-front so direct file I/O tools (file_read) resolve these paths
+        // even before PRoot has booted or any shell has started.
         PRootKernel.registerGlobalBindMounts(this)
+
+        // [LOSFER-1.16-manual] Install the bundled Minis manual at
+        // /var/minis/docs when its stamp changed (first launch, app update).
+        // Off the main thread: an update unpacks a few hundred KB.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            cn.losfer.minis.sandbox.MinisManual.syncFromAssets(this@MinisApp)
+        }
 
         // T219-1: load user-mounted external folders and seed PRoot's
         // bindMounts before the first proot invocation, so the very first

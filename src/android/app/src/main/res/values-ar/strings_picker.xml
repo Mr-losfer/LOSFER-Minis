@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picker_unavailable">لا يحتوي هذا الجهاز على أداة اختيار ملفات للنظام.</string>
+</resources>
