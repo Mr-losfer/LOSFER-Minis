@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-13T22:36:38+00:00",
+  "checked_at": "2026-12-14T16:32:05+00:00",
   "upstream_repo": "OpenMinis/OpenMinis",
   "own_repo": "Mr-losfer/LOSFER-Minis",
   "own_version": "1.30",
@@ -110,5 +110,5 @@
     "0-beta-build46: [تۈزىتىش] Fixed `minis-open --float` adding another floating window each time it was run for the same file or page: a chat now keeps one window per item.",
     "0-beta-build46: [تۈزىتىش] Fixed the close button of a floating window's preview only shrinking it back to its icon: the close button, a swipe away and Back now close the window, and the Floating Window button still keeps it as an icon."
   ],
-  "update_found": true
+  "update_found": false
 }
