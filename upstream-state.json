@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-22T08:10:00+00:00",
+  "checked_at": "2026-12-23T07:59:35+00:00",
   "upstream_repo": "OpenMinis/OpenMinis",
   "own_repo": "Mr-losfer/LOSFER-Minis",
   "own_version": "1.31",
@@ -128,5 +128,5 @@
     "0-beta-build47: [كۆرۈنۈش] Improved the composer: a message starts with a capital letter, and a hardware Ctrl+Enter follows the Return key setting.",
     "0-beta-build47: [كۆرۈنۈش] Improved the Skills page: the note about the 300/50 character limits is a foldable note at the top."
   ],
-  "update_found": true
+  "update_found": false
 }
