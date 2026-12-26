@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-25T08:17:35+00:00",
+  "checked_at": "2026-12-26T07:56:44+00:00",
   "upstream_repo": "OpenMinis/OpenMinis",
   "own_repo": "Mr-losfer/LOSFER-Minis",
   "own_version": "1.32",
@@ -162,5 +162,5 @@
     "ios-v1.17-beta-build16: [يېڭى ئىقتىدار] Added packages by type of certificate (full / group / basic / trollstore). Minis turns off what the certificate cannot do, with no dylib to inject.",
     "ios-v1.17-beta-build16: [يېڭى ئىقتىدار] Added runtime JIT to every package (`-jit` in the file name), including iOS 26 and later through StikDebug."
   ],
-  "update_found": true
+  "update_found": false
 }
