@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-29T08:55:21+00:00",
+  "checked_at": "2026-12-30T08:47:36+00:00",
   "upstream_repo": "OpenMinis/OpenMinis",
   "own_repo": "Mr-losfer/LOSFER-Minis",
   "own_version": "1.33",
@@ -116,5 +116,5 @@
     "1.16: [كۆرۈنۈش] On a tablet, Settings keeps its list beside the open page, and reply text is set for the larger screen.",
     "1.16: [كۆرۈنۈش] Redesigned the minis-config approval dialog, with one card per change."
   ],
-  "update_found": true
+  "update_found": false
 }
