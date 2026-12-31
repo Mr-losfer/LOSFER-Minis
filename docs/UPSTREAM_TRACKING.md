@@ -10,7 +10,7 @@ LOSFER Minis ئوچۇق كودلۇق [OpenMinis/OpenMinis](https://github.com/Op
 
 | تۈر | قىممىتى |
 | --- | --- |
-| تەكشۈرۈلگەن ۋاقىت (UTC) | `2026-12-30T08:47:36+00:00` |
+| تەكشۈرۈلگەن ۋاقىت (UTC) | `2026-12-31T08:44:22+00:00` |
 | ئەسلى ئامبار | `OpenMinis/OpenMinis` |
 | ئەسلى ئامبارنىڭ ئەڭ يېڭى نەشرى | `macos-v1.17-beta-build20` — Minis for macOS 1.17 beta (build 20) |
 | ئەڭ يېڭى مۇقىم نەشر | `1.16` |
